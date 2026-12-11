@@ -1,9 +1,12 @@
-const normalizarTexto = (texto = "") =>
-  texto
+export const normalizarTexto = (texto = "") =>
+  String(texto ?? "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .trim();
+
+export const normalizarSlugCategoria = (categoria) =>
+  normalizarTexto(categoria).replace(/\s+/g, "-");
 
 const categoriasConocidas = {
   biblia: "Biblias",

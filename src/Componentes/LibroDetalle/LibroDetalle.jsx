@@ -1,15 +1,11 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import React, { useState, useRef, useEffect } from "react";
+import { API } from "../../api";
 import "./LibroDetalle.css";
 //import BotonPago from "../BotonPago";
 
 const LibroDetalle = () => {
   const { id } = useParams();
-  const API =
-    import.meta.env.VITE_API_URL ||
-    (window.location.hostname === "localhost"
-      ? "http://localhost:3000"
-      : "https://misiones-libro-production.up.railway.app");
   const [imagenGrande, setImagenGrande] = useState(null);
   const [zoom, setZoom] = useState(1);
   const modalRef = useRef(null);
@@ -22,6 +18,7 @@ const LibroDetalle = () => {
     setError("");
     fetch(`${API}/productos/${id}`)
       .then(async (res) => {
+        if (res.status === 404) throw new Error("Libro no encontrado");
         if (!res.ok) throw new Error("No se pudo cargar el libro");
         return res.json();
       })
@@ -29,10 +26,14 @@ const LibroDetalle = () => {
       .catch((err) => {
         console.error(err);
         setLibro(null);
-        setError("No se pudo cargar el detalle del libro");
+        setError(
+          err.message === "Libro no encontrado"
+            ? err.message
+            : "No se pudo cargar el detalle del libro",
+        );
       })
       .finally(() => setCargando(false));
-  }, [API, id]);
+  }, [id]);
 
   useEffect(() => {
     if (imagenGrande && modalRef.current) {
@@ -42,8 +43,16 @@ const LibroDetalle = () => {
   }, [imagenGrande]);
 
   if (cargando) return <h2>Cargando libro...</h2>;
-  if (error) return <h2>{error}</h2>;
-  if (!libro) return <h2>Libro no encontrado</h2>;
+  if (error || !libro) {
+    return (
+      <div className="detalle-libro detalle-libro-error">
+        <div>
+          <h2>{error || "Libro no encontrado"}</h2>
+          <Link to="/producto">Volver al catálogo</Link>
+        </div>
+      </div>
+    );
+  }
 
   const imagenes = Array.isArray(libro.imagen)
     ? libro.imagen

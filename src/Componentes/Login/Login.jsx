@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../Context/AuthContext";
 import "./Login.css";
@@ -7,44 +7,63 @@ const Login = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const navigate = useNavigate();
+  const [cargando, setCargando] = useState(false);
   const [mostrarPassword, setMostrarPassword] = useState(false);
-  const { login } = useAuth();
+  const navigate = useNavigate();
+  const { login, user } = useAuth();
 
-  const handleLogin = async () => {
+  useEffect(() => {
+    if (user) navigate("/admin", { replace: true });
+  }, [navigate, user]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (cargando) return;
+    setError("");
+    setCargando(true);
     try {
-      await login(username, password); // ← solo esto, el contexto hace todo
-      navigate("/admin");
+      await login(username.trim(), password);
+      navigate("/admin", { replace: true });
     } catch (err) {
       setError(err.message);
+    } finally {
+      setCargando(false);
     }
   };
 
+  if (user) return null;
+
   return (
     <div className="login-wrapper">
-      <div className="login-card">
+      <form className="login-card" onSubmit={handleSubmit}>
         <h2 className="login-title">Iniciar sesión</h2>
         <p className="login-sub">Ingresá tus credenciales para continuar</p>
 
         <div className="login-field">
-          <label>Usuario</label>
+          <label htmlFor="login-username">Usuario</label>
           <input
+            id="login-username"
             type="text"
             placeholder="Tu usuario"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
+            autoComplete="username"
+            required
           />
         </div>
 
         <div className="login-field">
-          <label>Contraseña</label>
+          <label htmlFor="login-password">Contraseña</label>
 
           <div className="password-wrapper">
             <input
+              id="login-password"
               type={mostrarPassword ? "text" : "password"}
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
             />
 
             <label className="container">
@@ -111,12 +130,12 @@ const Login = () => {
           </div>
         </div>
 
-        {error && <p className="login-error">{error}</p>}
+        {error && <p className="login-error" role="alert">{error}</p>}
 
-        <button className="login-btn" onClick={handleLogin}>
-          Entrar
+        <button className="login-btn" type="submit" disabled={cargando}>
+          {cargando ? "Entrando..." : "Entrar"}
         </button>
-      </div>
+      </form>
     </div>
   );
 };

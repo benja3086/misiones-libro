@@ -13,7 +13,8 @@
 .tarjeta-libro {
   width: 100%;
   max-width: 220px;
-  height: 450px;
+  height: auto;
+  min-height: 450px;
   padding: 12px;
   background: white;
   border-radius: 10px;
@@ -134,7 +135,8 @@ h1 {
 
   .tarjeta-libro {
     max-width: 180px;
-    height: 400px;
+    height: auto;
+    min-height: 400px;
     padding: 10px;
   }
 

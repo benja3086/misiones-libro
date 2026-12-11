@@ -1,7 +1,7 @@
 import { useState } from "react";
 import StockBadge from "./StockBadge";
 import BotonCarrito from "./BotonCarrito";
-import { obtenerCategoriaProducto } from "../normalizarCategoria";
+import { obtenerCategoriaProducto } from "../../../utils/normalizarCategoria";
 
 const TablaProducto = ({
   filtrados,
@@ -89,8 +89,11 @@ const TablaProducto = ({
           <p className="empty">No hay productos</p>
         )}
 
-        {productosVisibles.map((p) => (
-          <div className="prod-card" key={p.id}>
+        {productosVisibles.map((p, indice) => (
+          <div
+            className="prod-card"
+            key={`${p?._id ?? p?.id ?? indice}-${indice}`}
+          >
             <div className="prod-card-top">
               <div>
                 {p.codigo && (
@@ -248,8 +251,8 @@ const TablaProducto = ({
               </tr>
             )}
 
-            {productosVisibles.map((p) => (
-              <tr key={p.id}>
+            {productosVisibles.map((p, indice) => (
+              <tr key={`${p?._id ?? p?.id ?? indice}-${indice}`}>
                 <td>
                   {p.codigo ? (
                     <span

@@ -83,6 +83,24 @@
   font-size: 14px;
 }
 
+.catalogo-estado-error,
+.catalogo-vacio {
+  max-width: 900px;
+  margin: 24px auto;
+  padding: 16px;
+  text-align: center;
+}
+
+.catalogo-estado-error button {
+  margin-top: 12px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #00a88f;
+  color: #fff;
+  cursor: pointer;
+}
+
 
 
 
