@@ -160,9 +160,32 @@
 /* ── MOBILE HELPERS ── */
 .home-nav-header-mobile,
 .home-menu-toggle,
-.home-submenu-toggle,
 .home-nav-overlay {
   display: none;
+}
+
+.home-submenu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px 6px;
+  border: 0;
+  background: transparent;
+  color: #047a6d;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.home-submenu-toggle::after {
+  content: "⌄";
+  transition: transform 0.2s ease;
+}
+
+.home-submenu-toggle[aria-expanded="true"]::after {
+  transform: rotate(180deg);
 }
 
 /* ── MOBILE ── */

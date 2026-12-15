@@ -1,117 +1,100 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import { apiFetch, TOKEN_KEY } from "../api";
 
 const AuthContext = createContext(null);
-
-const API = import.meta.env.VITE_API_URL;
-
-const formatearFechaHoraLogin = (fecha = new Date()) =>
-  fecha.toLocaleString("es-AR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // ── VERIFICAR SESIÓN ──
   useEffect(() => {
+    let activo = true;
+
     const verificarSesion = async () => {
+      if (!localStorage.getItem(TOKEN_KEY)) {
+        setLoading(false);
+        return;
+      }
+
       try {
-        const token = localStorage.getItem("token");
-
-        if (!token) {
-          setLoading(false);
-          return;
-        }
-
-        const res = await fetch(`${API}/me`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-          credentials: "include",
-        });
-
-        if (!res.ok) {
-          localStorage.removeItem("token");
-          setUser(null);
-          setLoading(false);
-          return;
-        }
-
-        const data = await res.json();
-
-        setUser(data.user);
+        const res = await apiFetch("/me");
+        const data = await res.json().catch(() => ({}));
+        if (activo) setUser(res.ok ? data.user : null);
       } catch (error) {
         console.error("Error verificando sesión:", error);
-        setUser(null);
+        if (activo) setUser(null);
       } finally {
-        setLoading(false);
+        if (activo) setLoading(false);
       }
     };
 
     verificarSesion();
+    return () => {
+      activo = false;
+    };
   }, []);
 
-  // ── LOGIN ──
-  const login = async (username, password) => {
-    const res = await fetch(`${API}/login`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
-      body: JSON.stringify({
-        username,
-        password,
-        fechaLogin: formatearFechaHoraLogin(),
-      }),
-    });
+  useEffect(() => {
+    const manejarSesionVencida = () => setUser(null);
+    window.addEventListener("auth:expired", manejarSesionVencida);
+    window.addEventListener("auth:unauthorized", manejarSesionVencida);
+    return () => {
+      window.removeEventListener("auth:expired", manejarSesionVencida);
+      window.removeEventListener("auth:unauthorized", manejarSesionVencida);
+    };
+  }, []);
 
-    const data = await res.json();
+  const login = useCallback(async (username, password) => {
+    let res;
+    try {
+      res = await apiFetch("/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+    } catch {
+      throw new Error("No se pudo conectar con el servidor. Probá de nuevo.");
+    }
 
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       throw new Error(data.error || "Error al iniciar sesión");
     }
 
-    // guardar token
-    localStorage.setItem("token", data.token);
-
-    // guardar usuario
+    localStorage.setItem(TOKEN_KEY, data.token);
     setUser(data.user);
-  };
+  }, []);
 
-  // ── LOGOUT ──
-  const logout = async () => {
+  const logout = useCallback(async () => {
     try {
-      await fetch(`${API}/logout`, {
-        method: "POST",
-        credentials: "include",
-      });
-    } catch (error) {
-      console.error(error);
+      await apiFetch("/logout", { method: "POST" });
+    } catch {
+      // Se elimina la sesión local aunque el servidor no responda.
     }
 
-    localStorage.removeItem("token");
+    localStorage.removeItem(TOKEN_KEY);
     setUser(null);
-  };
+  }, []);
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        login,
-        logout,
-        loading,
-      }}
-    >
+    <AuthContext.Provider value={{ user, login, logout, loading }}>
       {children}
     </AuthContext.Provider>
   );
 };
 
-export const useAuth = () => useContext(AuthContext);
+// useAuth is exported alongside its provider by design.
+// eslint-disable-next-line react-refresh/only-export-components
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth debe usarse dentro de un AuthProvider.");
+  }
+  return context;
+};

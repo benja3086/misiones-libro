@@ -8,15 +8,8 @@ import ModalCarrito from "./Componentes/ModalCarrito";
 import ProductoModal from "./Componentes/ProductoModal";
 import HistorialVentas from "./Componentes/HistorialVentas";
 import TablaProducto from "./Componentes/TablaProductos";
-import { obtenerCategoriaProducto } from "./normalizarCategoria";
-
-const API =
-  import.meta.env.VITE_API_URL ||
-  (window.location.hostname === "localhost"
-    ? "http://localhost:3000"
-    : "https://misiones-back-production.up.railway.app");
-
-const getToken = () => localStorage.getItem("token");
+import { obtenerCategoriaProducto } from "../../utils/normalizarCategoria";
+import { API, apiFetch } from "../../api";
 const MARCAS_VENTAS_KEY = "misiones_marcas_ventas";
 const GANANCIA_COLOR = "#2563eb";
 
@@ -121,10 +114,7 @@ const Admin = () => {
   const [filtroProvedor, setFiltroProvedor] = useState("");
 
   useEffect(() => {
-    fetch(`${API}/productos`, {
-      credentials: "include",
-      headers: { Authorization: `Bearer ${getToken()}` },
-    })
+    apiFetch(`${API}/productos`)
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data)) setProductos(ordenarPorCodigo(data));
@@ -134,10 +124,7 @@ const Admin = () => {
 
   useEffect(() => {
     if (seccion === "historial" || seccion === "ganancias") {
-      fetch(`${API}/ventas`, {
-        credentials: "include",
-        headers: { Authorization: `Bearer ${getToken()}` },
-      })
+      apiFetch(`${API}/ventas`)
         .then((res) => res.json())
         .then((data) =>
           Array.isArray(data)
@@ -220,13 +207,11 @@ const Admin = () => {
       const fecha = new Date(`${fechaCompra}T12:00:00`).toISOString();
       const llamadas = carrito.flatMap((item) =>
         Array.from({ length: item.cantidad }, () =>
-          fetch(`${API}/ventas`, {
+          apiFetch(`${API}/ventas`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${getToken()}`,
             },
-            credentials: "include",
             body: JSON.stringify({
               producto: {
                 id: item.id,
@@ -288,10 +273,8 @@ const Admin = () => {
     )
       return;
     try {
-      const res = await fetch(`${API}/ventas/${id}`, {
+      const res = await apiFetch(`${API}/ventas/${id}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${getToken()}` },
-        credentials: "include",
       });
       if (!res.ok) throw new Error();
       setVentas((prev) => prev.filter((v) => getVentaId(v) !== id));
@@ -337,13 +320,11 @@ const Admin = () => {
         autor: formNuevo.provedor || "",
       };
 
-      const res = await fetch(`${API}/productos`, {
+      const res = await apiFetch(`${API}/productos`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${getToken()}`,
         },
-        credentials: "include",
         body: JSON.stringify(datos),
       });
 
@@ -390,13 +371,11 @@ const Admin = () => {
         autor: datos.provedor || "",
       };
 
-      await fetch(`${API}/productos/${modalEditar}`, {
+      await apiFetch(`${API}/productos/${modalEditar}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${getToken()}`,
         },
-        credentials: "include",
         body: JSON.stringify(datosFinales),
       });
 
@@ -419,10 +398,8 @@ const Admin = () => {
     if (!window.confirm("¿Seguro que querés eliminar este producto?")) return;
 
     try {
-      const res = await fetch(`${API}/productos/${id}`, {
+      const res = await apiFetch(`${API}/productos/${id}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${getToken()}` },
-        credentials: "include",
       });
 
       if (!res.ok) throw new Error();
@@ -588,13 +565,11 @@ const Admin = () => {
     try {
       await Promise.all(
         ids.map(async (id) => {
-          const res = await fetch(`${API}/ventas/${id}`, {
+          const res = await apiFetch(`${API}/ventas/${id}`, {
             method: "PATCH",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${getToken()}`,
             },
-            credentials: "include",
             body: JSON.stringify({ marcaColor: colorFinal }),
           });
           if (!res.ok) throw new Error();

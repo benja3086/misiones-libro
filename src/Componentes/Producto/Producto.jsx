@@ -1,44 +1,93 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import imagen from "../../assets/fondo-blanco.png";
+import { API } from "../../api";
+import {
+  normalizarSlugCategoria,
+  normalizarTexto,
+  obtenerCategoriaProducto,
+} from "../../utils/normalizarCategoria";
 import "./Producto.css";
 
-const API =
-  import.meta.env.VITE_API_URL ||
-  (window.location.hostname === "localhost"
-    ? "http://localhost:3000"
-    : "https://misiones-libro-production.up.railway.app");
+const obtenerKeyProducto = (producto, indice) =>
+  `${producto?._id ?? producto?.id ?? indice}-${indice}`;
 
 const Items = () => {
   const [busqueda, setBusqueda] = useState("");
   const [productos, setProductos] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
+  const [intento, setIntento] = useState(0);
   const { categoria } = useParams();
 
-  const categoriaSeleccionada = categoria?.toLowerCase() || null;
-
-  // 🔥 Traer productos del backend
   useEffect(() => {
-    fetch(`${API}/productos`)
-      .then((res) => res.json())
-      .then((data) => setProductos(data))
-      .catch((err) => console.error("Error al traer productos:", err));
-  }, []);
+    let activo = true;
 
-  // 🔍 Filtrar productos
+    const cargarProductos = async () => {
+      setCargando(true);
+      setError("");
+
+      try {
+        const res = await fetch(`${API}/productos`);
+        if (!res.ok) throw new Error("No se pudieron cargar los productos");
+
+        const data = await res.json();
+        if (!Array.isArray(data)) {
+          throw new Error("La respuesta de productos no es una lista");
+        }
+
+        if (activo) setProductos(data);
+      } catch (err) {
+        console.error("Error al traer productos:", err);
+        if (activo) {
+          setProductos([]);
+          setError("No se pudieron cargar los productos. Probá de nuevo.");
+        }
+      } finally {
+        if (activo) setCargando(false);
+      }
+    };
+
+    cargarProductos();
+    return () => {
+      activo = false;
+    };
+  }, [intento]);
+
+  const categoriaSeleccionada = categoria
+    ? normalizarSlugCategoria(categoria)
+    : "";
+  const busquedaNormalizada = normalizarTexto(busqueda);
+
   const resultados = productos.filter((item) => {
+    const categoriaProducto = normalizarSlugCategoria(
+      obtenerCategoriaProducto(item),
+    );
     const coincideCategoria =
-      !categoriaSeleccionada ||
-      item.categoria?.toLowerCase() === categoriaSeleccionada;
+      !categoriaSeleccionada || categoriaProducto === categoriaSeleccionada;
 
     const coincideBusqueda =
-      item.nombre?.toLowerCase().includes(busqueda.toLowerCase()) ||
-      item.id?.toString().includes(busqueda);
+      !busquedaNormalizada ||
+      normalizarTexto(item?.nombre).includes(busquedaNormalizada) ||
+      String(item?.id ?? item?._id ?? "")
+        .toLowerCase()
+        .includes(busquedaNormalizada);
 
     return coincideCategoria && coincideBusqueda;
   });
 
-  // ⏳ Loading
-  if (!productos.length) return <h2>Cargando productos...</h2>;
+  if (cargando) return <h2>Cargando productos...</h2>;
+
+  if (error) {
+    return (
+      <div className="catalogo-estado-error">
+        <p role="alert">{error}</p>
+        <button type="button" onClick={() => setIntento((valor) => valor + 1)}>
+          Reintentar
+        </button>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -54,8 +103,9 @@ const Items = () => {
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
           className="buscador"
+          aria-label="Buscar productos"
         />
-        <button className="boton-lupa" type="submit">
+        <button className="boton-lupa" type="button" aria-label="Buscar">
           <svg
             className="icono-lupa"
             xmlns="http://www.w3.org/2000/svg"
@@ -73,36 +123,54 @@ const Items = () => {
         </button>
       </div>
 
-      <div className="contenedor-libros">
-        {resultados.map((producto) => (
-          <Link
-            to={`/libros/${producto.id}`}
-            key={producto.id}
-            style={{ textDecoration: "none", color: "inherit" }}
-          >
-            <div className="tarjeta-libro">
-              {producto.imagen &&
-                (Array.isArray(producto.imagen) ? (
-                  <img src={producto.imagen[0]} alt={producto.nombre} />
-                ) : (
-                  <img src={producto.imagen} alt={producto.nombre} />
-                ))}
+      {resultados.length === 0 ? (
+        <p className="catalogo-vacio">No hay productos en esta categoría</p>
+      ) : (
+        <div className="contenedor-libros">
+          {resultados.map((producto, indice) => {
+            const idProducto = producto?.id ?? producto?._id;
+            const key = obtenerKeyProducto(producto, indice);
+            const tarjeta = (
+              <div className="tarjeta-libro">
+                {producto.imagen &&
+                  (Array.isArray(producto.imagen) ? (
+                    <img
+                      src={producto.imagen[0]}
+                      alt={producto.nombre || "Producto"}
+                    />
+                  ) : (
+                    <img
+                      src={producto.imagen}
+                      alt={producto.nombre || "Producto"}
+                    />
+                  ))}
 
-              <h3 className="titulo-libro">
-                {producto.nombre?.trim()}
-              </h3>
+                <h3 className="titulo-libro">{producto.nombre?.trim()}</h3>
 
-              <p className="precio">
-                ${producto.precio?.toLocaleString("es-AR")}
-              </p>
+                <p className="precio">
+                  ${producto.precio?.toLocaleString("es-AR")}
+                </p>
 
-              {producto.stock === 0 && (
-                <p className="sin-stock">Sin stock</p>
-              )}
-            </div>
-          </Link>
-        ))}
-      </div>
+                {producto.stock === 0 && (
+                  <p className="sin-stock">Sin stock</p>
+                )}
+              </div>
+            );
+
+            return idProducto !== undefined && idProducto !== null ? (
+              <Link
+                to={`/libros/${idProducto}`}
+                key={key}
+                style={{ textDecoration: "none", color: "inherit" }}
+              >
+                {tarjeta}
+              </Link>
+            ) : (
+              <div key={key}>{tarjeta}</div>
+            );
+          })}
+        </div>
+      )}
 
       <img className="logo" src={imagen} alt="Logo de misiones" />
     </>

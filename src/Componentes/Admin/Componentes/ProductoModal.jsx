@@ -1,4 +1,4 @@
-import { normalizarCategoria } from "../normalizarCategoria";
+import { normalizarCategoria } from "../../../utils/normalizarCategoria";
 
 const getValue = (form, campo, esEdicion = false) => {
   if (campo === "imagen") {

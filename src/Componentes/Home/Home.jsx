@@ -6,9 +6,11 @@ const columnasCategorias = [
   [
     { nombre: "Libros", enlace: "/producto/libros" },
     { nombre: "Remeras", enlace: "/producto/remeras" },
+    { nombre: "Biblias", enlace: "/producto/biblias" },
   ],
   [
-    { nombre: "Utiles", enlace: "/producto/utiles" },
+    { nombre: "Útiles", enlace: "/producto/utiles" },
+    { nombre: "Otros", enlace: "/producto/otros" },
     { nombre: "Ver mas...", enlace: "/producto" },
   ],
 ];
@@ -105,7 +107,26 @@ const Home = () => {
           </li>
 
           {/* ── PRODUCTOS ── */}
-          <li className="home-menu-item-con-submenu">
+          <li
+            className="home-menu-item-con-submenu"
+            onMouseEnter={() => {
+              if (window.innerWidth > 768) setMostrarProductos(true);
+            }}
+            onMouseLeave={() => {
+              if (window.innerWidth > 768) setMostrarProductos(false);
+            }}
+            onFocus={() => {
+              if (window.innerWidth > 768) setMostrarProductos(true);
+            }}
+            onBlur={(event) => {
+              if (
+                window.innerWidth > 768 &&
+                !event.currentTarget.contains(event.relatedTarget)
+              ) {
+                setMostrarProductos(false);
+              }
+            }}
+          >
             <Link
               className={
                 esRutaActiva("/producto")
@@ -149,7 +170,26 @@ const Home = () => {
           </li>
 
           {/* ── MISIONEROS ── */}
-          <li className="home-menu-item-con-submenu">
+          <li
+            className="home-menu-item-con-submenu"
+            onMouseEnter={() => {
+              if (window.innerWidth > 768) setMostrarMisioneros(true);
+            }}
+            onMouseLeave={() => {
+              if (window.innerWidth > 768) setMostrarMisioneros(false);
+            }}
+            onFocus={() => {
+              if (window.innerWidth > 768) setMostrarMisioneros(true);
+            }}
+            onBlur={(event) => {
+              if (
+                window.innerWidth > 768 &&
+                !event.currentTarget.contains(event.relatedTarget)
+              ) {
+                setMostrarMisioneros(false);
+              }
+            }}
+          >
             <Link
               className={
                 esRutaActiva("/misioneros")
