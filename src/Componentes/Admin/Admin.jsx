@@ -733,7 +733,7 @@ const Admin = () => {
     carrito.find((i) => i.id === id)?.cantidad || 0;
 
   return (
-    <div className="ap">
+    <div className={`ap ${seccion === "historial" ? "ap-historial" : ""}`}>
       {/* ── TABS + BOTÓN CARRITO ── */}
       <div
         style={{

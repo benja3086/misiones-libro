@@ -1,6 +1,34 @@
 import { useState } from "react";
 import FiltrosVentas from "./FiltrosVentas";
 
+const agruparItemsParaMostrar = (items = []) => {
+  const agrupados = new Map();
+
+  items.forEach((item) => {
+    const producto = item?.producto || {};
+    const proveedor = producto.provedor || producto.proveedor || producto.autor || "";
+    const clave = producto._id ?? producto.id ?? [
+      producto.nombre || "Producto",
+      producto.codigo || "",
+      producto.codigoBiblia || "",
+      producto.precio || 0,
+      proveedor,
+    ].join("|");
+    const existente = agrupados.get(String(clave));
+
+    if (existente) {
+      existente.cantidad += 1;
+    } else {
+      agrupados.set(String(clave), { item, cantidad: 1 });
+    }
+  });
+
+  return Array.from(agrupados.entries()).map(([key, grupo]) => ({
+    ...grupo,
+    key,
+  }));
+};
+
 const HistorialVentas = ({
   ventasAgrupadas,
   getVentaId,
@@ -111,7 +139,7 @@ const HistorialVentas = ({
         ventasFiltradas={ventasFiltradas}
       />
 
-      <div className="card-list">
+      <div className="card-list historial-card-list">
         {ventasAgrupadas.length === 0 && (
           <p className="empty">No hay ventas registradas</p>
         )}
@@ -145,9 +173,11 @@ const HistorialVentas = ({
             </div>
 
             <div style={{ marginTop: "0.4rem" }}>
-              {grupo.items.map((item, i) => (
+              {agruparItemsParaMostrar(grupo.items).map(
+                ({ item, cantidad, key }) => (
                 <div
-                  key={getVentaId(item) || `${grupo.key}-${i}`}
+                  key={`${grupo.key}-${key}`}
+                  className="historial-item-card"
                   style={{
                     display: "flex",
                     justifyContent: "space-between",
@@ -156,8 +186,13 @@ const HistorialVentas = ({
                     marginBottom: "0.2rem",
                   }}
                 >
-                  <span>
+                  <span className="historial-item-nombre">
                     • {item.producto?.nombre}
+                    {cantidad > 1 && (
+                      <strong className="historial-cantidad">
+                        × {cantidad}
+                      </strong>
+                    )}
                     {obtenerCodigoVenta(item) ? (
                       <>
                         {" "}
@@ -184,7 +219,8 @@ const HistorialVentas = ({
                     )}
                   </span>
                 </div>
-              ))}
+                ),
+              )}
             </div>
 
             <div
@@ -235,8 +271,8 @@ const HistorialVentas = ({
         ))}
       </div>
 
-      <div className="tbl-wrap">
-        <table>
+      <div className="tbl-wrap historial-tbl-wrap">
+        <table className="historial-tabla">
           <thead>
             <tr>
               <th>Productos</th>
@@ -265,28 +301,42 @@ const HistorialVentas = ({
                 <td>{grupo.items.length}</td>
 
                 <td>
-                  {grupo.items.map((item, i) => (
-                    <div key={getVentaId(item) || `${grupo.key}-${i}`}>
-                      {obtenerCodigoVenta(item) ? (
-                        <span
-                          className="cat"
-                          style={{
-                            background: "#e0f0ff",
-                            color: "#0066cc",
-                          }}
+                  <div className="historial-detalles">
+                    {agruparItemsParaMostrar(grupo.items).map(
+                      ({ item, cantidad, key }) => (
+                        <div
+                          className="historial-detalle-item"
+                          key={`${grupo.key}-${key}`}
                         >
-                          {obtenerCodigoVenta(item)}
-                        </span>
-                      ) : null}{" "}
-                      {item.producto?.nombre || "-"} · $
-                      {Number(item.producto?.precio || 0).toLocaleString(
-                        "es-AR",
-                      )}
-                      {getProveedorVenta(item)
-                        ? ` · ${getProveedorVenta(item)}`
-                        : ""}
-                    </div>
-                  ))}
+                          {obtenerCodigoVenta(item) ? (
+                            <span
+                              className="cat"
+                              style={{
+                                background: "#e0f0ff",
+                                color: "#0066cc",
+                              }}
+                            >
+                              {obtenerCodigoVenta(item)}
+                            </span>
+                          ) : null}{" "}
+                          <span className="historial-detalle-nombre">
+                            {item.producto?.nombre || "-"} · $
+                            {Number(item.producto?.precio || 0).toLocaleString(
+                              "es-AR",
+                            )}
+                            {cantidad > 1 && (
+                              <strong className="historial-cantidad">
+                                × {cantidad}
+                              </strong>
+                            )}
+                          </span>
+                          {getProveedorVenta(item)
+                            ? ` · ${getProveedorVenta(item)}`
+                            : ""}
+                        </div>
+                      ),
+                    )}
+                  </div>
                 </td>
 
                 <td>${grupo.total.toLocaleString("es-AR")}</td>

@@ -629,6 +629,109 @@ table {
   font-weight: 600;
   text-align: center;
 }
+
+.ap.ap-historial {
+  max-width: min(1600px, calc(100vw - 32px));
+}
+
+.historial-card-list {
+  display: flex;
+}
+
+.historial-tbl-wrap {
+  display: none;
+}
+
+.historial-item-card {
+  align-items: flex-start;
+  line-height: 1.45;
+}
+
+.historial-item-nombre {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.historial-cantidad {
+  display: inline-block;
+  color: #166534;
+  background: #dcfce7;
+  border-radius: 999px;
+  padding: 1px 7px;
+  white-space: nowrap;
+}
+
+@media (min-width: 1200px) {
+  .historial-card-list {
+    display: none;
+  }
+
+  .historial-tbl-wrap {
+    display: block;
+  }
+
+  .historial-tabla {
+    display: table;
+    width: 100%;
+    min-width: 1280px;
+    table-layout: fixed;
+  }
+
+  .historial-tabla th {
+    position: static;
+    top: auto;
+    z-index: auto;
+    white-space: nowrap;
+  }
+
+  .historial-tabla th:nth-child(1) { width: 6%; }
+  .historial-tabla th:nth-child(2) { width: 30%; }
+  .historial-tabla th:nth-child(3) { width: 7%; }
+  .historial-tabla th:nth-child(4) { width: 8%; }
+  .historial-tabla th:nth-child(5) { width: 10%; }
+  .historial-tabla th:nth-child(6) { width: 9%; }
+  .historial-tabla th:nth-child(7) { width: 11%; }
+  .historial-tabla th:nth-child(8) { width: 12%; }
+  .historial-tabla th:nth-child(9) { width: 7%; }
+
+  .historial-tabla td {
+    vertical-align: top;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .historial-tabla td:nth-child(1),
+  .historial-tabla td:nth-child(3),
+  .historial-tabla td:nth-child(4),
+  .historial-tabla td:nth-child(8) {
+    white-space: nowrap;
+  }
+
+  .historial-tabla td:nth-child(9) {
+    padding-inline: 8px;
+  }
+
+  .historial-detalles {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .historial-detalle-item {
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .historial-detalle-item:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .historial-detalle-nombre {
+    overflow-wrap: anywhere;
+  }
+}
+
 @media (min-width: 640px) {
   tr.venta-marcada-verde td {
     background: #22c55e;
