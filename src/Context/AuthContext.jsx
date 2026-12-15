@@ -59,7 +59,14 @@ export const AuthProvider = ({ children }) => {
         body: JSON.stringify({ username, password }),
       });
     } catch {
-      throw new Error("No se pudo conectar con el servidor. Probá de nuevo.");
+      const esVistaPrevia =
+        window.location.hostname.endsWith(".vercel.app") &&
+        window.location.hostname !== "tiendamisiones.vercel.app";
+      throw new Error(
+        esVistaPrevia
+          ? `No se pudo conectar con Railway. Falta autorizar este dominio de prueba en CORS: ${window.location.origin}`
+          : "No se pudo conectar con el servidor. Probá de nuevo.",
+      );
     }
 
     const data = await res.json().catch(() => ({}));
