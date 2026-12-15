@@ -361,6 +361,66 @@ table {
   color: var(--text);
 }
 
+.carrito-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 14px;
+}
+
+.carrito-item-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.carrito-item-controles {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  grid-column: 1 / -1;
+}
+
+.carrito-cantidad-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.carrito-cantidad-input {
+  width: 68px;
+  height: 32px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-align: center;
+  font: inherit;
+  color: var(--text);
+}
+
+.carrito-item-subtotal {
+  margin-left: auto;
+  min-width: 80px;
+  text-align: right;
+  font-weight: 600;
+}
+
+.carrito-item-eliminar {
+  grid-column: 2;
+  grid-row: 1;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #bbb;
+  font-size: 16px;
+  padding: 0 4px;
+}
+
 .grid2 {
   display: grid;
   grid-template-columns: 1fr;

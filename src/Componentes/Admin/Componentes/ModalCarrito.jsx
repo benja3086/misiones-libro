@@ -15,6 +15,7 @@ const ModalCarrito = ({
   cargando,
   agregarAlCarrito,
   quitarDelCarrito,
+  actualizarCantidadCarrito,
   eliminarDelCarrito,
   cerrarModalCarrito,
   confirmarVenta,
@@ -34,16 +35,9 @@ const ModalCarrito = ({
         {carrito.map((item) => (
           <div
             key={item.id}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              padding: "8px 12px",
-              borderBottom: "1px solid #f0f0f0",
-              fontSize: "14px",
-            }}
+            className="carrito-item"
           >
-            <div style={{ flex: 1 }}>
+            <div className="carrito-item-info">
               <div style={{ fontWeight: "500" }}>{item.nombre}</div>
               {item.codigo && (
                 <div style={{ fontSize: "12px", color: "#0066cc" }}>
@@ -55,29 +49,32 @@ const ModalCarrito = ({
               </div>
             </div>
 
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-              }}
-            >
+            <div className="carrito-item-controles">
               <button
                 className="btn sm"
                 onClick={() => quitarDelCarrito(item.id)}
                 style={{ padding: "0 8px" }}
+                aria-label={`Quitar una unidad de ${item.nombre}`}
               >
                 −
               </button>
-              <span
-                style={{
-                  minWidth: "20px",
-                  textAlign: "center",
-                  fontWeight: "600",
-                }}
-              >
-                {item.cantidad}
-              </span>
+              <label className="carrito-cantidad-control">
+                <span>Cantidad</span>
+                <input
+                  className="carrito-cantidad-input"
+                  type="number"
+                  min="1"
+                  max={Number(productos.find((p) => p.id === item.id)?.stock ?? item.stock ?? 0)}
+                  step="1"
+                  value={item.cantidad}
+                  onChange={(e) => {
+                    if (e.target.value !== "") {
+                      actualizarCantidadCarrito(item.id, e.target.value);
+                    }
+                  }}
+                  aria-label={`Cantidad de ${item.nombre}`}
+                />
+              </label>
               <button
                 className="btn sm"
                 onClick={() => agregarAlCarrito(item)}
@@ -86,22 +83,18 @@ const ModalCarrito = ({
                   Number(productos.find((p) => p.id === item.id)?.stock || 0)
                 }
                 style={{ padding: "0 8px" }}
+                aria-label={`Agregar una unidad de ${item.nombre}`}
               >
                 +
               </button>
-            </div>
 
-            <div
-              style={{
-                minWidth: "80px",
-                textAlign: "right",
-                fontWeight: "600",
-              }}
-            >
-              ${(Number(item.precio) * item.cantidad).toLocaleString("es-AR")}
+              <div className="carrito-item-subtotal">
+                ${(Number(item.precio) * item.cantidad).toLocaleString("es-AR")}
+              </div>
             </div>
 
             <button
+              className="carrito-item-eliminar"
               onClick={() => eliminarDelCarrito(item.id)}
               style={{
                 background: "none",
@@ -111,6 +104,7 @@ const ModalCarrito = ({
                 fontSize: "16px",
                 padding: "0 4px",
               }}
+              aria-label={`Eliminar ${item.nombre} del carrito`}
             >
               ✕
             </button>
