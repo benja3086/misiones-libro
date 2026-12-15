@@ -168,6 +168,24 @@ const Admin = () => {
     });
   };
 
+  const actualizarCantidadCarrito = (id, cantidad) => {
+    const cantidadSolicitada = Number(cantidad);
+    if (!Number.isInteger(cantidadSolicitada)) return;
+
+    setCarrito((prev) =>
+      prev.map((item) => {
+        if (item.id !== id) return item;
+        const productoActual = productos.find((producto) => producto.id === id);
+        const stockDisponible = Number(productoActual?.stock ?? item.stock ?? 0);
+        if (stockDisponible <= 0) return item;
+        return {
+          ...item,
+          cantidad: Math.max(1, Math.min(cantidadSolicitada, stockDisponible)),
+        };
+      }),
+    );
+  };
+
   const eliminarDelCarrito = (id) =>
     setCarrito((prev) => prev.filter((i) => i.id !== id));
 
@@ -1055,6 +1073,7 @@ const Admin = () => {
           cargando={cargando}
           agregarAlCarrito={agregarAlCarrito}
           quitarDelCarrito={quitarDelCarrito}
+          actualizarCantidadCarrito={actualizarCantidadCarrito}
           eliminarDelCarrito={eliminarDelCarrito}
           cerrarModalCarrito={cerrarModalCarrito}
           confirmarVenta={confirmarVenta}
