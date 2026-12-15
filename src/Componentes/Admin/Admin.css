@@ -182,7 +182,7 @@ table {
   }
   th {
     position: sticky;
-    top: var(--admin-sticky-top);
+    top: 0;
     z-index: 5;
     background: #fafafa;
     padding: 13px 16px;
