@@ -102,6 +102,8 @@ const Admin = () => {
   const [error, setError] = useState("");
   const [ventaExitosa, setVentaExitosa] = useState(false);
   const [cargando, setCargando] = useState(false);
+  const [cargandoVentas, setCargandoVentas] = useState(false);
+  const [errorVentas, setErrorVentas] = useState(false);
   const [menuMarcaGananciasAbierto, setMenuMarcaGananciasAbierto] =
     useState(null);
   const botonCarritoRef = useRef(null);
@@ -124,14 +126,32 @@ const Admin = () => {
 
   useEffect(() => {
     if (seccion === "historial" || seccion === "ganancias") {
+      let activo = true;
+      setCargandoVentas(true);
+      setErrorVentas(false);
+
       apiFetch(`${API}/ventas`)
-        .then((res) => res.json())
-        .then((data) =>
-          Array.isArray(data)
-            ? setVentas(aplicarMarcasLocales(data))
-            : setVentas([]),
-        )
-        .catch(() => setVentas([]));
+        .then((res) => {
+          if (!res.ok) throw new Error("No se pudieron cargar las ventas");
+          return res.json();
+        })
+        .then((data) => {
+          if (!Array.isArray(data)) throw new Error("Respuesta de ventas inválida");
+          if (activo) setVentas(aplicarMarcasLocales(data));
+        })
+        .catch(() => {
+          if (activo) {
+            setVentas([]);
+            setErrorVentas(true);
+          }
+        })
+        .finally(() => {
+          if (activo) setCargandoVentas(false);
+        });
+
+      return () => {
+        activo = false;
+      };
     }
   }, [seccion]);
 
@@ -840,7 +860,15 @@ const Admin = () => {
       )}
 
       {/* ── HISTORIAL ── */}
-      {seccion === "historial" && (
+      {seccion === "historial" && cargandoVentas && (
+        <p className="empty" role="status">Cargando ventas...</p>
+      )}
+
+      {seccion === "historial" && !cargandoVentas && errorVentas && (
+        <p className="empty" role="alert">No se pudieron encontrar las ventas.</p>
+      )}
+
+      {seccion === "historial" && !cargandoVentas && !errorVentas && (
         <HistorialVentas
           ventasAgrupadas={ventasAgrupadas}
           getVentaId={getVentaId}
