@@ -121,17 +121,6 @@
   animation: catalogo-giro 0.8s linear infinite;
 }
 
-.catalogo-estado-listo {
-  max-width: 560px;
-  margin: 18px auto;
-  padding: 11px 16px;
-  border: 1px solid #cde7d8;
-  border-radius: 10px;
-  background: #f2faf6;
-  color: #24533e;
-  text-align: center;
-}
-
 @keyframes catalogo-giro {
   to {
     transform: rotate(360deg);
