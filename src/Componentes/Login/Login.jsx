@@ -135,9 +135,16 @@ const Login = () => {
         <button className="login-btn" type="submit" disabled={cargando}>
           {cargando ? "Entrando..." : "Entrar"}
         </button>
+        {cargando && (
+          <div className="login-loading" role="status" aria-live="polite">
+            <span className="login-loading-spinner" aria-hidden="true" />
+            <span>Verificando el usuario y cargando tus datos...</span>
+          </div>
+        )}
       </form>
     </div>
   );
 };
 
 export default Login;
+
