@@ -17,15 +17,18 @@ const Items = () => {
   const [productos, setProductos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+  const [mensajeEstado, setMensajeEstado] = useState("");
   const [intento, setIntento] = useState(0);
   const { categoria } = useParams();
 
   useEffect(() => {
     let activo = true;
+    let temporizadorMensaje;
 
     const cargarProductos = async () => {
       setCargando(true);
       setError("");
+      setMensajeEstado("");
 
       try {
         const res = await fetch(`${API}/productos`);
@@ -36,7 +39,18 @@ const Items = () => {
           throw new Error("La respuesta de productos no es una lista");
         }
 
-        if (activo) setProductos(data);
+        if (activo) {
+          setProductos(data);
+          const cantidad = data.length;
+          setMensajeEstado(
+            cantidad === 0
+              ? "El catálogo está listo, pero todavía no hay productos."
+              : `${cantidad} ${cantidad === 1 ? "producto cargado" : "productos cargados"}. El catálogo está listo.`,
+          );
+          temporizadorMensaje = window.setTimeout(() => {
+            if (activo) setMensajeEstado("");
+          }, 4000);
+        }
       } catch (err) {
         console.error("Error al traer productos:", err);
         if (activo) {
@@ -51,6 +65,7 @@ const Items = () => {
     cargarProductos();
     return () => {
       activo = false;
+      if (temporizadorMensaje) window.clearTimeout(temporizadorMensaje);
     };
   }, [intento]);
 
@@ -76,7 +91,17 @@ const Items = () => {
     return coincideCategoria && coincideBusqueda;
   });
 
-  if (cargando) return <h2>Cargando productos...</h2>;
+  if (cargando) {
+    return (
+      <div className="catalogo-estado catalogo-estado-carga" role="status" aria-live="polite">
+        <span className="catalogo-spinner" aria-hidden="true" />
+        <div>
+          <h2>Cargando productos...</h2>
+          <p>Estamos cargando el catálogo y preparando sus datos. Puede tardar unos segundos.</p>
+        </div>
+      </div>
+    );
+  }
 
   if (error) {
     return (
@@ -91,6 +116,12 @@ const Items = () => {
 
   return (
     <>
+      {mensajeEstado && (
+        <p className="catalogo-estado-listo" role="status" aria-live="polite">
+          {mensajeEstado}
+        </p>
+      )}
+
       <header className="home-header">
         <img alt="" className="home-logo" />
         <h1 className="titulo">Tienda Misiones</h1>
@@ -178,3 +209,4 @@ const Items = () => {
 };
 
 export default Items;
+
