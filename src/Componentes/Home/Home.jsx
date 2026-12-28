@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../../Context/AuthContext";
 import "./Home.css";
 
 const columnasCategorias = [
@@ -29,6 +30,8 @@ const Home = () => {
   const [menuMobileAbierto, setMenuMobileAbierto] = useState(false);
 
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
   const cerrarMenuMobile = () => {
     setMenuMobileAbierto(false);
@@ -234,17 +237,31 @@ const Home = () => {
 
           {/* ── LOGIN ── */}
           <li>
-            <Link
-              className={
-                esRutaActiva("/login")
-                  ? "home-link-activo"
-                  : undefined
-              }
-              to="/login"
-              onClick={cerrarMenuMobile}
-            >
-              Iniciar sesión
-            </Link>
+            {user ? (
+              <button
+                className="home-link-button"
+                type="button"
+                onClick={async () => {
+                  cerrarMenuMobile();
+                  await logout();
+                  navigate("/login", { replace: true });
+                }}
+              >
+                Cerrar sesión
+              </button>
+            ) : (
+              <Link
+                className={
+                  esRutaActiva("/login")
+                    ? "home-link-activo"
+                    : undefined
+                }
+                to="/login"
+                onClick={cerrarMenuMobile}
+              >
+                Iniciar sesión
+              </Link>
+            )}
           </li>
         </ul>
       </nav>
@@ -262,3 +279,4 @@ const Home = () => {
 };
 
 export default Home;
+
