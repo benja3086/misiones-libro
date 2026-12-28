@@ -2,7 +2,7 @@ export const API =
   import.meta.env.VITE_API_URL ||
   (window.location.hostname === "localhost"
     ? "http://localhost:3000"
-    : "https://misiones-back-production.up.railway.app");
+    : "https://misiones-back.onrender.com");
 
 export const TOKEN_KEY = "token";
 
