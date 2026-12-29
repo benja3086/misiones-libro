@@ -236,20 +236,8 @@ const Home = () => {
           </li>
 
           {/* ── LOGIN ── */}
-          <li>
-            {user ? (
-              <button
-                className="home-link-button"
-                type="button"
-                onClick={async () => {
-                  cerrarMenuMobile();
-                  await logout();
-                  navigate("/login", { replace: true });
-                }}
-              >
-                Cerrar sesión
-              </button>
-            ) : (
+          {!user && (
+            <li>
               <Link
                 className={
                   esRutaActiva("/login")
@@ -261,10 +249,23 @@ const Home = () => {
               >
                 Iniciar sesión
               </Link>
-            )}
-          </li>
+            </li>
+          )}
         </ul>
       </nav>
+
+      {user && (
+        <button
+          className="home-logout-corner"
+          type="button"
+          onClick={async () => {
+            await logout();
+            navigate("/login", { replace: true });
+          }}
+        >
+          Cerrar sesión
+        </button>
+      )}
 
       {menuMobileAbierto && (
         <button
