@@ -60,7 +60,8 @@ const Home = () => {
   }, [menuMobileAbierto]);
 
   return (
-    <header className="home-navbar">
+    <>
+      <header className="home-navbar">
       <Link className="home-brand" to="/" onClick={cerrarMenuMobile}>
         Misiones
       </Link>
@@ -236,24 +237,31 @@ const Home = () => {
           </li>
 
           {/* ── LOGIN ── */}
-          {!user && (
-            <li>
-              <Link
-                className={
-                  esRutaActiva("/login")
-                    ? "home-link-activo"
-                    : undefined
-                }
-                to="/login"
-                onClick={cerrarMenuMobile}
-              >
-                Iniciar sesión
-              </Link>
-            </li>
-          )}
+          <li>
+            <Link
+              className={
+                esRutaActiva("/login")
+                  ? "home-link-activo"
+                  : undefined
+              }
+              to="/login"
+              onClick={cerrarMenuMobile}
+            >
+              Iniciar sesión
+            </Link>
+          </li>
         </ul>
       </nav>
 
+      {menuMobileAbierto && (
+        <button
+          className="home-nav-overlay"
+          type="button"
+          aria-label="Cerrar menú"
+          onClick={cerrarMenuMobile}
+        />
+      )}
+      </header>
       {user && (
         <button
           className="home-logout-corner"
@@ -266,16 +274,7 @@ const Home = () => {
           Cerrar sesión
         </button>
       )}
-
-      {menuMobileAbierto && (
-        <button
-          className="home-nav-overlay"
-          type="button"
-          aria-label="Cerrar menú"
-          onClick={cerrarMenuMobile}
-        />
-      )}
-    </header>
+    </>
   );
 };
 
