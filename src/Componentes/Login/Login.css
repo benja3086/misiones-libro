@@ -128,6 +128,64 @@ body {
   background: #000;
 }
 
+.login-btn:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.login-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.login-loading-spinner {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: login-spin 0.75s linear infinite;
+}
+
+.login-loading-message {
+  animation: login-message-in 0.2s ease both;
+}
+
+@keyframes login-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes login-message-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-loading-spinner {
+    animation-duration: 1.5s;
+  }
+
+  .login-loading-message {
+    animation: none;
+  }
+}
+
 /* ── PASSWORD ── */
 .password-wrapper {
   position: relative;

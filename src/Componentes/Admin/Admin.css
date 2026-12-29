@@ -61,6 +61,67 @@ body {
   margin-top: 3px;
 }
 
+.admin-loading,
+.admin-loading-error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 150px;
+  padding: 24px;
+  border: 1px solid #cde7d8;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--text);
+  text-align: left;
+}
+
+.admin-loading h2,
+.admin-loading-error p {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.admin-loading p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.admin-loading-spinner {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border: 3px solid #cde7d8;
+  border-top-color: #047a6d;
+  border-radius: 50%;
+  animation: admin-loading-spin 0.8s linear infinite;
+}
+
+.admin-loading-error {
+  flex-direction: column;
+  text-align: center;
+}
+
+.admin-loading-error button {
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 14px;
+  background: #047a6d;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@keyframes admin-loading-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-loading-spinner { animation-duration: 1.6s; }
+}
+
 .ap-search {
   margin-bottom: 16px;
   display: grid;

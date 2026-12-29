@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../../Context/AuthContext";
 import "./Home.css";
 
 const columnasCategorias = [
@@ -29,6 +30,8 @@ const Home = () => {
   const [menuMobileAbierto, setMenuMobileAbierto] = useState(false);
 
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
   const cerrarMenuMobile = () => {
     setMenuMobileAbierto(false);
@@ -57,10 +60,25 @@ const Home = () => {
   }, [menuMobileAbierto]);
 
   return (
-    <header className="home-navbar">
+    <>
+      <header className={`home-navbar ${user ? "home-navbar--con-sesion" : ""}`}>
       <Link className="home-brand" to="/" onClick={cerrarMenuMobile}>
         Misiones
       </Link>
+
+      {user && (
+        <button
+          className="home-logout-corner"
+          type="button"
+          onClick={async () => {
+            await logout();
+            navigate("/login", { replace: true });
+          }}
+        >
+          <span className="home-logout-icon" aria-hidden="true">↪</span>
+          <span>Cerrar sesión</span>
+        </button>
+      )}
 
       <button
         className="home-menu-toggle"
@@ -257,7 +275,8 @@ const Home = () => {
           onClick={cerrarMenuMobile}
         />
       )}
-    </header>
+      </header>
+    </>
   );
 };
 

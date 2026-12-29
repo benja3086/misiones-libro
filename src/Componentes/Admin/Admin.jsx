@@ -102,6 +102,9 @@ const Admin = () => {
   const [error, setError] = useState("");
   const [ventaExitosa, setVentaExitosa] = useState(false);
   const [cargando, setCargando] = useState(false);
+  const [cargandoProductos, setCargandoProductos] = useState(true);
+  const [errorProductos, setErrorProductos] = useState(false);
+  const [intentoProductos, setIntentoProductos] = useState(0);
   const [cargandoVentas, setCargandoVentas] = useState(false);
   const [errorVentas, setErrorVentas] = useState(false);
   const [menuMarcaGananciasAbierto, setMenuMarcaGananciasAbierto] =
@@ -116,13 +119,33 @@ const Admin = () => {
   const [filtroProvedor, setFiltroProvedor] = useState("");
 
   useEffect(() => {
+    let activo = true;
+    setCargandoProductos(true);
+    setErrorProductos(false);
+
     apiFetch(`${API}/productos`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (Array.isArray(data)) setProductos(ordenarPorCodigo(data));
+      .then((res) => {
+        if (!res.ok) throw new Error("No se pudieron cargar los productos");
+        return res.json();
       })
-      .catch(() => setError("Error al cargar productos"));
-  }, []);
+      .then((data) => {
+        if (!Array.isArray(data)) throw new Error("Respuesta de productos inválida");
+        if (activo) setProductos(ordenarPorCodigo(data));
+      })
+      .catch(() => {
+        if (activo) {
+          setProductos([]);
+          setErrorProductos(true);
+        }
+      })
+      .finally(() => {
+        if (activo) setCargandoProductos(false);
+      });
+
+    return () => {
+      activo = false;
+    };
+  }, [intentoProductos]);
 
   useEffect(() => {
     if (seccion === "historial" || seccion === "ganancias") {
@@ -835,7 +858,26 @@ const Admin = () => {
         )}
       </div>
 
-      {seccion === "productos" && (
+      {seccion === "productos" && cargandoProductos && (
+        <div className="admin-loading" role="status" aria-live="polite">
+          <span className="admin-loading-spinner" aria-hidden="true" />
+          <div>
+            <h2>Cargando productos...</h2>
+            <p>Estamos preparando el catálogo para tu panel.</p>
+          </div>
+        </div>
+      )}
+
+      {seccion === "productos" && !cargandoProductos && errorProductos && (
+        <div className="admin-loading-error" role="alert">
+          <p>No se pudieron cargar los productos.</p>
+          <button type="button" onClick={() => setIntentoProductos((n) => n + 1)}>
+            Reintentar
+          </button>
+        </div>
+      )}
+
+      {seccion === "productos" && !cargandoProductos && !errorProductos && (
         <TablaProducto
           filtrados={filtrados}
           busqueda={busqueda}

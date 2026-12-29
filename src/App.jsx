@@ -19,7 +19,17 @@ ReactGA.initialize("G-PE39GW4037");
 
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
-  if (loading) return <p>Cargando...</p>;
+  if (loading) {
+    return (
+      <div className="auth-session-loading" role="status" aria-live="polite">
+        <span className="auth-session-spinner" aria-hidden="true" />
+        <div>
+          <strong>Verificando tu sesión...</strong>
+          <p>Cargando los datos de tu usuario.</p>
+        </div>
+      </div>
+    );
+  }
   if (!user) return <Navigate to="/login" replace />;
   return children;
 };

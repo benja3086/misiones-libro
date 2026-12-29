@@ -3,11 +3,18 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../Context/AuthContext";
 import "./Login.css";
 
+const mensajesDeIngreso = [
+  "Verificando tus credenciales...",
+  "Cargando los datos de tu usuario...",
+  "Preparando tu panel de administración...",
+];
+
 const Login = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
+  const [pasoCarga, setPasoCarga] = useState(0);
   const [mostrarPassword, setMostrarPassword] = useState(false);
   const navigate = useNavigate();
   const { login, user } = useAuth();
@@ -15,6 +22,19 @@ const Login = () => {
   useEffect(() => {
     if (user) navigate("/admin", { replace: true });
   }, [navigate, user]);
+
+  useEffect(() => {
+    if (!cargando) {
+      setPasoCarga(0);
+      return undefined;
+    }
+
+    const temporizador = window.setInterval(() => {
+      setPasoCarga((paso) => (paso + 1) % mensajesDeIngreso.length);
+    }, 1400);
+
+    return () => window.clearInterval(temporizador);
+  }, [cargando]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -135,6 +155,14 @@ const Login = () => {
         <button className="login-btn" type="submit" disabled={cargando}>
           {cargando ? "Entrando..." : "Entrar"}
         </button>
+        {cargando && (
+          <div className="login-loading" role="status" aria-live="polite">
+            <span className="login-loading-spinner" aria-hidden="true" />
+            <span key={pasoCarga} className="login-loading-message">
+              {mensajesDeIngreso[pasoCarga]}
+            </span>
+          </div>
+        )}
       </form>
     </div>
   );

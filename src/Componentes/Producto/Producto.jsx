@@ -22,7 +22,6 @@ const Items = () => {
 
   useEffect(() => {
     let activo = true;
-
     const cargarProductos = async () => {
       setCargando(true);
       setError("");
@@ -36,7 +35,9 @@ const Items = () => {
           throw new Error("La respuesta de productos no es una lista");
         }
 
-        if (activo) setProductos(data);
+        if (activo) {
+          setProductos(data);
+        }
       } catch (err) {
         console.error("Error al traer productos:", err);
         if (activo) {
@@ -76,7 +77,17 @@ const Items = () => {
     return coincideCategoria && coincideBusqueda;
   });
 
-  if (cargando) return <h2>Cargando productos...</h2>;
+  if (cargando) {
+    return (
+      <div className="catalogo-estado catalogo-estado-carga" role="status" aria-live="polite">
+        <span className="catalogo-spinner" aria-hidden="true" />
+        <div>
+          <h2>Cargando productos...</h2>
+          <p>Estamos cargando el catálogo y preparando sus datos. Puede tardar unos segundos.</p>
+        </div>
+      </div>
+    );
+  }
 
   if (error) {
     return (
